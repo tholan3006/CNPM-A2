@@ -93,7 +93,17 @@ export default function MenuPage() {
   const [authModalOpen, setAuthModalOpen] = useState<boolean>(false);
   const [completedOrder, setCompletedOrder] = useState<OrderConfirmation | null>(null);
 
-  const { addItem, getTotalItems, getTotalAmount, setLastOrder, isLoggedIn, user } = useAppStore();
+  const {
+    items,
+    addItem,
+    increaseQuantity,
+    decreaseQuantity,
+    getTotalItems,
+    getTotalAmount,
+    setLastOrder,
+    isLoggedIn,
+    user,
+  } = useAppStore();
   const [mounted, setMounted] = useState<boolean>(false);
 
   useEffect(() => {
@@ -179,6 +189,7 @@ export default function MenuPage() {
     setLastOrder(order);
     setIsCheckoutOpen(false);
     setIsOrderSuccessOpen(true);
+    loadProducts();
   };
 
   const categories = useMemo(() => {
@@ -327,6 +338,9 @@ export default function MenuPage() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {filteredProducts.map((p) => {
               const isOutOfStock = p.stock <= 0;
+              const cartEntries = mounted ? items.filter((i) => i.productId === p.id) : [];
+              const productQty = cartEntries.reduce((sum, i) => sum + i.quantity, 0);
+              const lastCartEntry = cartEntries[cartEntries.length - 1];
               return (
                 <div
                   key={p.id}
@@ -337,6 +351,11 @@ export default function MenuPage() {
                 >
                   <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-stone-100">
                     <Image src={p.imageUrl} alt={p.name} fill unoptimized className="object-cover group-hover:scale-102 transition-transform" />
+                    {!isOutOfStock && (
+                      <span className="absolute top-2 right-2 rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-semibold text-stone-700 shadow-2xs backdrop-blur-xs">
+                        Tồn: {Math.max(0, p.stock - productQty)}
+                      </span>
+                    )}
                     {isOutOfStock && (
                       <div className="absolute inset-0 flex items-center justify-center bg-stone-900/60 text-white text-xs font-semibold">Hết hàng</div>
                     )}
@@ -348,20 +367,67 @@ export default function MenuPage() {
                     </div>
                     <div className="mt-3 flex items-center justify-between border-t border-stone-100 pt-2">
                       <div>
-                        <span className="block text-[10px] text-stone-400">Giá từ</span>
+                        <span className="block text-[10px] text-stone-400">
+                          {productQty > 0 ? (
+                            <span
+                              className={
+                                productQty < p.stock
+                                  ? 'text-emerald-600 font-semibold'
+                                  : 'text-rose-600 font-semibold'
+                              }
+                            >
+                              {productQty < p.stock ? '● Còn hàng' : '● Hết thêm được'}
+                            </span>
+                          ) : (
+                            'Giá từ'
+                          )}
+                        </span>
                         <span className="text-sm font-bold text-stone-900">{Number(p.price).toLocaleString('vi-VN')}₫</span>
                       </div>
-                      <button
-                        type="button"
-                        disabled={isOutOfStock}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleSelectProduct(p);
-                        }}
-                        className="rounded-lg bg-[#5D3A1A] hover:bg-[#472C14] px-2.5 py-1 text-xs text-white font-medium"
-                      >
-                        Chọn +
-                      </button>
+                      {productQty > 0 && lastCartEntry ? (
+                        <div
+                          className="flex items-center rounded-lg border border-stone-200 bg-stone-50"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => decreaseQuantity(lastCartEntry.cartItemId)}
+                            className="flex h-7 w-6 items-center justify-center text-stone-700 hover:bg-stone-200/70 rounded-l font-bold text-xs"
+                            title="Giảm số lượng"
+                          >
+                            -
+                          </button>
+                          <span className="w-6 text-center text-xs font-bold text-[#5D3A1A]">
+                            {productQty}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (productQty >= p.stock) {
+                                showToast(`Món "${p.name}" không còn đủ hàng trong kho!`, 'warning');
+                                return;
+                              }
+                              increaseQuantity(lastCartEntry.cartItemId);
+                            }}
+                            className="flex h-7 w-6 items-center justify-center text-stone-700 hover:bg-stone-200/70 rounded-r font-bold text-xs"
+                            title="Tăng số lượng"
+                          >
+                            +
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled={isOutOfStock}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleSelectProduct(p);
+                          }}
+                          className="rounded-lg bg-[#5D3A1A] hover:bg-[#472C14] px-2.5 py-1 text-xs text-white font-medium"
+                        >
+                          Chọn +
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -437,7 +503,10 @@ export default function MenuPage() {
       <OrderSuccessModal
         isOpen={isOrderSuccessOpen}
         order={completedOrder}
-        onClose={() => setIsOrderSuccessOpen(false)}
+        onClose={() => {
+          setIsOrderSuccessOpen(false);
+          loadProducts();
+        }}
       />
 
       {/* 7. Modal Đăng nhập / Đăng ký */}
