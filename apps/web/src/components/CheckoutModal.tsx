@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAppStore, executeCheckoutPayment } from '@/cartStore';
 import { PaymentMethodType, OrderConfirmation, CartItem, SelectedProductPayload } from '@/types';
+import { QuantityInput } from '@/components/QuantityInput';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -21,6 +22,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     items,
     increaseQuantity,
     decreaseQuantity,
+    updateQuantity,
     getTotalAmount,
     getTotalItems,
     isLoggedIn,
@@ -265,9 +267,16 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                         >
                           -
                         </button>
-                        <span className="w-5 text-center text-[11px] font-bold text-stone-900">
-                          {i.quantity}
-                        </span>
+                        <QuantityInput
+                          value={i.quantity}
+                          min={1}
+                          onChange={(q) =>
+                            isDirectBuy
+                              ? setDirectQty(q)
+                              : updateQuantity(i.cartItemId, q)
+                          }
+                          className="w-8 text-center text-[11px] font-bold text-stone-900 bg-transparent focus:outline-none focus:ring-1 focus:ring-[#5D3A1A] rounded"
+                        />
                         <button
                           type="button"
                           onClick={() =>

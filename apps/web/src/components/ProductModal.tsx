@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Product, ProductSize, Topping, SelectedProductPayload } from '@/types';
+import { QuantityInput } from '@/components/QuantityInput';
 
 // Danh sách Topping đầy đủ, phong phú và khớp chuẩn UUID PostgreSQL
 export const DEFAULT_TOPPINGS: Topping[] = [
@@ -389,9 +390,13 @@ export const ProductModal: React.FC<ProductModalProps> = ({
               >
                 -
               </button>
-              <span className="w-5 text-center text-xs font-semibold text-stone-900">
-                {quantity}
-              </span>
+              <QuantityInput
+                value={quantity}
+                min={1}
+                max={product.stock > 0 ? product.stock : undefined}
+                onChange={setQuantity}
+                className="w-10 text-center text-xs font-semibold text-stone-900 bg-transparent focus:outline-none focus:ring-1 focus:ring-[#5D3A1A] rounded py-0.5"
+              />
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
