@@ -9,6 +9,7 @@ import {
   CartItemPayload,
 } from '../types/product';
 import { calculateTotalPrice, formatVND } from '../utils/price-calculator';
+import { QuantityInput } from './QuantityInput';
 
 interface ProductDetailModalProps {
   productId: string | null;
@@ -434,9 +435,13 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               >
                 -
               </button>
-              <span className="w-8 text-center text-sm font-bold text-gray-900">
-                {quantity}
-              </span>
+              <QuantityInput
+                value={quantity}
+                min={1}
+                max={product.stock > 0 ? product.stock : undefined}
+                onChange={setQuantity}
+                className="w-10 text-center text-sm font-bold text-gray-900 bg-transparent focus:outline-none focus:ring-1 focus:ring-amber-700 rounded py-0.5"
+              />
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}

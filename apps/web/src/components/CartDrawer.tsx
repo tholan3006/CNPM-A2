@@ -3,6 +3,7 @@
 import React from 'react';
 import Image from 'next/image';
 import { useAppStore } from '@/cartStore';
+import { QuantityInput } from '@/components/QuantityInput';
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     isLoggedIn,
     increaseQuantity,
     decreaseQuantity,
+    updateQuantity,
     removeItem,
     clearCart,
     getTotalAmount,
@@ -220,9 +222,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                           >
                             -
                           </button>
-                          <span className="w-7 text-center text-xs font-bold text-stone-800">
-                            {item.quantity}
-                          </span>
+                          <QuantityInput
+                            value={item.quantity}
+                            min={1}
+                            onChange={(q) => updateQuantity(item.cartItemId, q)}
+                            className="w-9 text-center text-xs font-bold text-stone-800 bg-transparent focus:outline-none focus:ring-1 focus:ring-[#5D3A1A] rounded"
+                          />
                           <button
                             type="button"
                             onClick={() => increaseQuantity(item.cartItemId)}

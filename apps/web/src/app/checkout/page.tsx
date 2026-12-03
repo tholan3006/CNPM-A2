@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAppStore, executeCheckoutPayment } from '@/cartStore';
 import { Navbar } from '@/components/Navbar';
+import { QuantityInput } from '@/components/QuantityInput';
 import { PaymentMethodType } from '@/types';
 
 export default function CheckoutPage() {
@@ -14,6 +15,7 @@ export default function CheckoutPage() {
     items,
     increaseQuantity,
     decreaseQuantity,
+    updateQuantity,
     getTotalAmount,
     getTotalItems,
     isLoggedIn,
@@ -499,9 +501,12 @@ export default function CheckoutPage() {
                         >
                           -
                         </button>
-                        <span className="w-6 text-center text-xs font-bold text-stone-900">
-                          {i.quantity}
-                        </span>
+                        <QuantityInput
+                          value={i.quantity}
+                          min={1}
+                          onChange={(q) => updateQuantity(i.cartItemId, q)}
+                          className="w-8 text-center text-xs font-bold text-stone-900 bg-transparent focus:outline-none focus:ring-1 focus:ring-[#5D3A1A] rounded"
+                        />
                         <button
                           type="button"
                           onClick={() => increaseQuantity(i.cartItemId)}

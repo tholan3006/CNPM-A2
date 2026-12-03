@@ -12,6 +12,7 @@ import { CartDrawer } from '@/components/CartDrawer';
 import { CheckoutModal } from '@/components/CheckoutModal';
 import { OrderSuccessModal } from '@/components/OrderSuccessModal';
 import { AuthModal } from '@/components/AuthModal';
+import { QuantityInput } from '@/components/QuantityInput';
 import { useAppStore } from '@/cartStore';
 
 // Dữ liệu mẫu fallback theo đề bài (khớp chuẩn UUID PostgreSQL)
@@ -98,6 +99,7 @@ export default function MenuPage() {
     addItem,
     increaseQuantity,
     decreaseQuantity,
+    updateQuantity,
     getTotalItems,
     getTotalAmount,
     setLastOrder,
@@ -397,9 +399,17 @@ export default function MenuPage() {
                           >
                             -
                           </button>
-                          <span className="w-6 text-center text-xs font-bold text-[#5D3A1A]">
-                            {productQty}
-                          </span>
+                          <QuantityInput
+                            value={productQty}
+                            min={1}
+                            max={p.stock}
+                            onChange={(q) => {
+                              const otherQty = productQty - lastCartEntry.quantity;
+                              const nextEntryQty = Math.max(1, q - otherQty);
+                              updateQuantity(lastCartEntry.cartItemId, Math.min(p.stock - otherQty, nextEntryQty));
+                            }}
+                            className="w-8 text-center text-xs font-bold text-[#5D3A1A] bg-transparent focus:outline-none focus:ring-1 focus:ring-[#5D3A1A] rounded"
+                          />
                           <button
                             type="button"
                             onClick={() => {

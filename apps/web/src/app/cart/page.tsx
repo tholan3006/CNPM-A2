@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useAppStore } from '@/cartStore';
 import { Navbar } from '@/components/Navbar';
 import { AuthModal } from '@/components/AuthModal';
+import { QuantityInput } from '@/components/QuantityInput';
 
 export default function CartPage() {
   const router = useRouter();
@@ -17,6 +18,7 @@ export default function CartPage() {
     isLoggedIn,
     increaseQuantity,
     decreaseQuantity,
+    updateQuantity,
     removeItem,
     clearCart,
     getTotalAmount,
@@ -190,9 +192,12 @@ export default function CartPage() {
                         >
                           -
                         </button>
-                        <span className="w-8 text-center text-xs font-bold text-stone-900">
-                          {item.quantity}
-                        </span>
+                        <QuantityInput
+                          value={item.quantity}
+                          min={1}
+                          onChange={(q) => updateQuantity(item.cartItemId, q)}
+                          className="w-10 text-center text-xs font-bold text-stone-900 bg-transparent focus:outline-none focus:ring-1 focus:ring-[#5D3A1A] rounded"
+                        />
                         <button
                           type="button"
                           onClick={() => increaseQuantity(item.cartItemId)}
